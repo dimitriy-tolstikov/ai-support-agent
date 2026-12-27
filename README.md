@@ -1,5 +1,7 @@
 # AI-оператор поддержки (pet-проект)
 
+[![CI](https://github.com/dimitriy-tolstikov/ai-support-agent/actions/workflows/docker.yml/badge.svg)](https://github.com/dimitriy-tolstikov/ai-support-agent/actions/workflows/docker.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Компактная веб-консоль оператора поддержки: диалог с пользователем текстом и голосовым звонком,
 ответы генерирует LLM с вызовом инструментов (function calling) по данным из PostgreSQL.
 
