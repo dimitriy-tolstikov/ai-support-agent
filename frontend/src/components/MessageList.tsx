@@ -29,7 +29,7 @@ export default function MessageList({ messages, draft, draftToolCalls, streaming
         />
       )}
       {messages.length === 0 && !streaming && (
-        <p className="py-6 text-center text-sm text-slate-400">
+        <p className="py-6 text-center text-sm text-faint">
           Напишите первое сообщение — например, «где мой заказ 1001?»
         </p>
       )}

@@ -30,7 +30,7 @@ export default function ConversationList() {
         <button
           onClick={() => createMut.mutate()}
           disabled={createMut.isPending}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-lg bg-primary px-4 py-2 text-sm text-white hover:bg-primary-hover disabled:opacity-50"
         >
           {createMut.isPending ? "Создаю…" : "Новый диалог"}
         </button>
@@ -39,12 +39,12 @@ export default function ConversationList() {
       {isLoading && (
         <ul className="space-y-2">
           {[1, 2, 3].map((i) => (
-            <li key={i} className="h-16 animate-pulse rounded-xl bg-slate-200" />
+            <li key={i} className="h-16 animate-pulse rounded-xl bg-substrate" />
           ))}
         </ul>
       )}
       {isError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-danger-border bg-danger-soft p-4 text-sm text-danger-deep">
           Ошибка загрузки: {error.message}
         </div>
       )}
@@ -54,17 +54,17 @@ export default function ConversationList() {
           <li key={c.id}>
             <Link
               to={`/c/${c.id}`}
-              className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm hover:shadow"
+              className="flex items-center justify-between rounded-xl bg-surface p-4 shadow-sm hover:shadow"
             >
               <div>
                 <div className="font-medium">{c.title}</div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-muted">
                   {new Date(c.updated_at).toLocaleString("ru-RU")}
                 </div>
               </div>
               <span
                 className={`rounded-full px-2 py-1 text-xs ${
-                  c.status === "open" ? "bg-green-100 text-green-700" : "bg-slate-200 text-slate-600"
+                  c.status === "open" ? "bg-success text-success-text" : "bg-substrate text-muted-strong"
                 }`}
               >
                 {c.status === "open" ? "открыт" : "закрыт"}
@@ -73,7 +73,7 @@ export default function ConversationList() {
           </li>
         ))}
       </ul>
-      {data?.length === 0 && <p className="text-sm text-slate-500">Диалогов пока нет.</p>}
+      {data?.length === 0 && <p className="text-sm text-muted">Диалогов пока нет.</p>}
     </div>
   );
 }

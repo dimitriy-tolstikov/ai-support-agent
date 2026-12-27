@@ -54,7 +54,7 @@ export default function AgentSettingsForm({
   return (
     <form
       onSubmit={handleSubmit((v) => mut.mutate(SettingsSchema.parse(v)))}
-      className="space-y-3 rounded-xl border bg-white p-4 shadow-sm"
+      className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-sm"
     >
       <div>
         <label className="mb-1 block text-sm font-medium">Системный промпт</label>
@@ -62,10 +62,10 @@ export default function AgentSettingsForm({
           {...register("system_prompt")}
           rows={3}
           placeholder="Пусто — используется промпт по умолчанию"
-          className="w-full rounded-lg border p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+          className="w-full rounded-lg border border-line p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {errors.system_prompt && (
-          <p className="mt-1 text-xs text-red-600">{errors.system_prompt.message}</p>
+          <p className="mt-1 text-xs text-danger-text">{errors.system_prompt.message}</p>
         )}
       </div>
       <div>
@@ -74,16 +74,16 @@ export default function AgentSettingsForm({
           type="number"
           step="0.1"
           {...register("temperature")}
-          className="w-32 rounded-lg border p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+          className="w-32 rounded-lg border border-line p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {errors.temperature && (
-          <p className="mt-1 text-xs text-red-600">{errors.temperature.message}</p>
+          <p className="mt-1 text-xs text-danger-text">{errors.temperature.message}</p>
         )}
       </div>
       <button
         type="submit"
         disabled={mut.isPending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+        className="rounded-lg bg-primary px-4 py-2 text-sm text-white hover:bg-primary-hover disabled:opacity-50"
       >
         {mut.isPending ? "Сохраняю…" : "Сохранить"}
       </button>

@@ -21,7 +21,7 @@ export function Toaster({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={`rounded-lg px-4 py-2 text-sm shadow-lg text-white ${
-              t.kind === "error" ? "bg-red-600" : "bg-slate-700"
+              t.kind === "error" ? "bg-danger" : "bg-toast"
             }`}
           >
             {t.text}

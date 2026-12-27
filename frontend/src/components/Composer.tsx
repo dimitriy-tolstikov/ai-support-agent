@@ -32,12 +32,12 @@ export default function Composer({ disabled, streaming, onSend, onStop }: Props)
         placeholder="Сообщение… (Enter — отправить)"
         rows={2}
         disabled={disabled}
-        className="flex-1 resize-none rounded-xl border p-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-slate-100"
+        className="flex-1 resize-none rounded-xl border border-line p-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-substrate-2"
       />
       {streaming ? (
         <button
           onClick={onStop}
-          className="self-end rounded-xl bg-red-600 px-5 py-2.5 text-sm text-white hover:bg-red-700"
+          className="self-end rounded-xl bg-danger px-5 py-2.5 text-sm text-white hover:bg-danger-hover"
         >
           Стоп
         </button>
@@ -45,7 +45,7 @@ export default function Composer({ disabled, streaming, onSend, onStop }: Props)
         <button
           onClick={submit}
           disabled={disabled || !text.trim()}
-          className="self-end rounded-xl bg-blue-600 px-5 py-2.5 text-sm text-white hover:bg-blue-700 disabled:opacity-40"
+          className="self-end rounded-xl bg-primary px-5 py-2.5 text-sm text-white hover:bg-primary-hover disabled:opacity-40"
         >
           Отправить
         </button>

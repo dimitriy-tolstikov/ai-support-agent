@@ -103,20 +103,20 @@ export default function Chat() {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <div>
-          <Link to="/" className="text-sm text-blue-600 hover:underline">← к списку</Link>
+          <Link to="/" className="text-sm text-primary hover:underline">← к списку</Link>
           <h2 className="text-xl font-semibold">{conversation?.title ?? "Диалог"}</h2>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => setShowSettings((s) => !s)}
-            className="rounded-lg border bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
+            className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm hover:bg-surface-hover"
           >
             Настройки агента
           </button>
           {conversation?.status === "open" && (
             <button
               onClick={() => closeMut.mutate()}
-              className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
+              className="rounded-lg border border-danger-border bg-surface px-3 py-1.5 text-sm text-danger-text hover:bg-danger-soft"
             >
               Закрыть диалог
             </button>
@@ -129,26 +129,26 @@ export default function Chat() {
       )}
 
       {conversation?.stats && (
-        <div className="rounded-xl bg-slate-200 p-3 text-xs text-slate-700">
+        <div className="rounded-xl bg-substrate p-3 text-xs text-ink-soft">
           Статистика (RPC close_conversation): {JSON.stringify(conversation.stats)}
         </div>
       )}
 
       {status === "reconnecting" && (
-        <div className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">
+        <div className="rounded-lg bg-warning px-3 py-2 text-sm text-warning-text">
           Соединение оборвалось, переподключение (попытка {attempt + 1}/{MAX_ATTEMPTS})…
         </div>
       )}
       {status === "error" && (
-        <div className="rounded-lg bg-red-100 px-3 py-2 text-sm text-red-700">
+        <div className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger-deep">
           Не удалось восстановить соединение после {MAX_ATTEMPTS} попыток.
         </div>
       )}
 
-      <div className="rounded-xl bg-white p-4 shadow-sm">
+      <div className="rounded-xl bg-surface p-4 shadow-sm">
         {isLoading ? (
           <div className="space-y-2">
-            {[1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />)}
+            {[1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-substrate-2" />)}
           </div>
         ) : (
           <MessageList

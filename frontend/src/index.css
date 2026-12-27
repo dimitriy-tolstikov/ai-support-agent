@@ -1,3 +1,60 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Цветовые токены: значения по умолчанию = родная (standalone) тема на Tailwind-палитре. */
+:root {
+  --color-bg: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-substrate: #e2e8f0;
+  --color-substrate-2: #f1f5f9;
+  --color-surface-hover: #f8fafc;
+  --color-text: #0f172a;
+  --color-text-soft: #334155;
+  --color-text-secondary: #64748b;
+  --color-text-secondary-strong: #475569;
+  --color-text-tertiary: #94a3b8;
+  --color-border: #e2e8f0;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-ring: #93c5fd;
+  --color-bubble-user: #2563eb;
+  --color-bubble-agent: #f1f5f9;
+  --color-bubble-agent-border: #f1f5f9;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-text: #dc2626;
+  --color-danger-deep: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-bg: #fee2e2;
+  --color-danger-border: #fecaca;
+  --color-warning: #fef3c7;
+  --color-warning-text: #92400e;
+  --color-success: #dcfce7;
+  --color-success-text: #15803d;
+  --color-code: #1e293b;
+  --color-code-text: #86efac;
+  --color-toast: #334155;
+}
+
+/* Портал-тема: выставляет portal-theme.js на поддоменах tolstik.dev. */
+html[data-portal-theme] {
+  --color-bg: #fffaf4;
+  --color-surface: #ffffff;
+  --color-substrate: #f7ead9;
+  --color-substrate-2: #fae8d8;
+  --color-surface-hover: #fae8d8;
+  --color-text: #2b1d13;
+  --color-text-soft: #6d5b4a;
+  --color-text-secondary: #6d5b4a;
+  --color-text-secondary-strong: #6d5b4a;
+  --color-text-tertiary: #6d5b4a;
+  --color-border: #ead9c3;
+  --color-primary: #9a3b12;
+  --color-primary-hover: #7c2e0d;
+  --color-ring: #dfb48c;
+  --color-bubble-user: #9a3b12;
+  --color-bubble-agent: #ffffff;
+  --color-bubble-agent-border: #ead9c3;
+  --color-toast: #2b1d13;
+}
