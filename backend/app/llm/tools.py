@@ -38,7 +38,10 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
 async def execute_tool(conn: asyncpg.Connection, conversation_id: str, name: str, arguments: dict[str, Any]) -> str:
     """Возвращает JSON-строку результата для сообщения роли tool."""
     if name == "get_order_status":
-        row = await conn.fetchrow("SELECT * FROM orders WHERE id = $1", str(arguments.get("order_id", "")))
+        row = await conn.fetchrow(
+            "SELECT * FROM orders WHERE id = $1 OR id LIKE '%-' || $1 ORDER BY id LIMIT 1",
+            str(arguments.get("order_id", "")),
+        )
         if row is None:
             result = {"found": False, "order_id": arguments.get("order_id")}
         else:
