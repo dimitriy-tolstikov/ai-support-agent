@@ -3,4 +3,4 @@ uvicorn[standard]==0.58.*
 pydantic==2.*
 pydantic-settings==2.*
 httpx==0.29.*
-asyncpg==0.29.*
+asyncpg==0.32.*
