@@ -120,6 +120,8 @@ async def generate(conversation_id: str, assistant_msg_id: int) -> dict[str, Any
                          "function": {"name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
                         for c in calls]})
                     for c in calls:
+                        log.info("tool_call", extra={"event": "tool_call", "tool_name": c["name"],
+                                                     "conversation_id": conversation_id})
                         result = await execute_tool(conn, conversation_id, c["name"], c["arguments"])
                         tool_calls_log.append({"name": c["name"], "arguments": c["arguments"]})
                         publish({"type": "tool_call", "name": c["name"], "arguments": c["arguments"]})
@@ -148,7 +150,9 @@ async def generate(conversation_id: str, assistant_msg_id: int) -> dict[str, Any
                 "UPDATE messages SET content = $1, metadata = $2 WHERE id = $3",
                 reply.answer, json.dumps(metadata, ensure_ascii=False), assistant_msg_id)
             publish({"type": "done", "message_id": assistant_msg_id, "metadata": metadata})
-            log.info("turn done conv=%s ttft=%sms total=%sms", conversation_id, ttft_ms, round(total_ms))
+            log.info("turn done conv=%s ttft=%sms total=%sms", conversation_id, ttft_ms, round(total_ms),
+                     extra={"event": "llm_turn_done", "conversation_id": conversation_id,
+                            "ttft_ms": round(ttft_ms or 0), "total_ms": round(total_ms), "usage": usage})
             return {"answer": reply.answer, "tool_calls": tool_calls_log}
     except Exception as exc:  # noqa: BLE001 — ошибку показываем в чате
         log.exception("generation failed")

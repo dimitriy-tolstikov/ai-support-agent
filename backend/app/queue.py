@@ -21,6 +21,7 @@ def register(task_type: str, handler: Handler) -> None:
 
 
 async def enqueue(task_type: str, payload: dict[str, Any]) -> None:
+    log.info("task accepted", extra={"event": "task_enqueued", "task_type": task_type})
     await _queue.put({"type": task_type, "payload": payload, "attempts": 0})
 
 
@@ -31,7 +32,8 @@ async def _to_dlq(task: dict[str, Any], error: str) -> None:
             "INSERT INTO dlq_tasks (task_type, payload, error, attempts) VALUES ($1, $2, $3, $4)",
             task["type"], json.dumps(task["payload"]), error, task["attempts"],
         )
-    log.error("task moved to DLQ: %s (%s)", task["type"], error)
+    log.error("task moved to DLQ: %s (%s)", task["type"], error,
+              extra={"event": "task_dlq", "task_type": task["type"], "attempts": task["attempts"]})
 
 
 async def worker() -> None:

@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api/v1", tags=["webhooks"])
 def _verify_signature(body: bytes, signature: str | None) -> None:
     expected = "sha256=" + hmac.new(settings.webhook_secret.encode(), body, hashlib.sha256).hexdigest()
     if not signature or not hmac.compare_digest(expected, signature):
+        log.warning("webhook signature rejected", extra={"event": "webhook_signature_rejected"})
         raise HTTPException(401, "invalid webhook signature")
 
 
@@ -39,6 +40,8 @@ async def crm_webhook(request: Request, x_signature: str | None = Header(default
                ON CONFLICT (event_id) DO NOTHING
                RETURNING id""",
             event_id, event.get("type", "unknown"), json.dumps(event))
+    log.info("webhook received", extra={"event": "webhook_received", "event_id": event_id,
+                                         "event_type": event.get("type", "unknown")})
     if row is None:
         return WebhookOut(status="duplicate")   # повторная доставка — дублей нет
     await enqueue("process_webhook_event", {"event_id": event_id})

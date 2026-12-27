@@ -1,6 +1,5 @@
 """демонстрирует: сборку FastAPI-приложения — lifespan (пул БД, воркер очереди), роутеры /api/v1."""
 import asyncio
-import logging
 from contextlib import asynccontextmanager
 
 from uuid import UUID
@@ -12,7 +11,9 @@ from .api import conversations, webhooks
 from .db import close_pool, init_pool, reset_current_user_id, set_current_user_id
 from .queue import worker
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+from .json_logging import configure_logging
+
+configure_logging()
 
 
 @asynccontextmanager

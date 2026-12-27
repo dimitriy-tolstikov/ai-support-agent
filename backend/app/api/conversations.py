@@ -1,6 +1,7 @@
 """демонстрирует: версионируемый REST API диалогов + SSE-стриминг генерации."""
 import asyncio
 import json
+import logging
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
@@ -14,6 +15,7 @@ from ..schemas import (AgentSettingsIn, AgentTurnIn, AgentTurnOut, ConversationO
                        CreateConversationIn, CreateMessageIn, CreateMessageOut, MessageOut)
 from ..sse import bus
 
+log = logging.getLogger("conversations")
 router = APIRouter(prefix="/api/v1/conversations", tags=["conversations"])
 
 
@@ -110,6 +112,8 @@ async def post_message(conversation_id: str, body: CreateMessageIn) -> CreateMes
             "INSERT INTO messages (conversation_id, role, content) VALUES ($1, 'assistant', '') RETURNING *",
             conversation_id)
         await conn.execute("UPDATE conversations SET updated_at = now() WHERE id = $1", conversation_id)
+    log.info("user message created", extra={"event": "user_message_created",
+                                             "conversation_id": conversation_id, "message_id": user_row["id"]})
     asyncio.create_task(generate(conversation_id, asst_row["id"]))
     return CreateMessageOut(user_message=_msg_out(user_row), assistant_message=_msg_out(asst_row))
 
