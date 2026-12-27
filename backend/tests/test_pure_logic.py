@@ -110,6 +110,62 @@ def test_execute_unknown_tool():
     assert json.loads(result) == {"error": "unknown tool no_such_tool"}
 
 
+# --- изоляция заказов по владельцу (H3): фильтр в SQL инструмента ----------------
+
+from datetime import datetime, timezone  # noqa: E402
+
+DEMO_USER = "00000000-0000-0000-0000-000000000001"
+GUEST_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+GUEST_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+
+
+def _order(order_id, user_id):
+    return {"id": order_id, "user_id": user_id, "status": "shipped", "items": [],
+            "total": 100, "carrier": "СДЭК", "updated_at": datetime.now(timezone.utc)}
+
+
+class _OrdersConn:
+    """Фейк соединения: применяет фильтр владельца из SQL (app.user_id задан на коннекте,
+    как ставит user_conn) и суффиксный поиск по номеру — как это сделала бы БД с RLS/WHERE."""
+
+    def __init__(self, user_id, rows):
+        self.user_id, self.rows, self.sql = user_id, rows, None
+
+    async def fetchrow(self, sql, *args):
+        self.sql = sql
+        if "INSERT INTO support_tickets" in sql:
+            assert "user_id" in sql and "current_setting('app.user_id'" in sql
+            return {"id": 42}
+        assert "user_id" in sql and "current_setting('app.user_id'" in sql, "нет фильтра владельца в SQL"
+        needle = args[0]
+        matched = [r for r in self.rows
+                   if r["user_id"] == self.user_id and (r["id"] == needle or r["id"].endswith("-" + needle))]
+        return sorted(matched, key=lambda r: r["id"])[0] if matched else None
+
+
+def test_guest_cannot_get_other_guests_or_demo_order():
+    rows = [_order("1001", DEMO_USER), _order("aaaa1111-1001", GUEST_A), _order("bbbb2222-1001", GUEST_B)]
+    # гость A: находит только свой клон, не демо-'1001' и не заказ гостя B
+    conn = _OrdersConn(GUEST_A, rows)
+    result = json.loads(run(execute_tool(conn, "conv-a", "get_order_status", {"order_id": "1001"})))
+    assert result["found"] is True and result["order_id"] == "aaaa1111-1001"
+    # гость без своих заказов по этому номеру — ничего (а не чужой заказ)
+    conn_b = _OrdersConn("cccccccc-cccc-cccc-cccc-cccccccccccc", rows)
+    result_b = json.loads(run(execute_tool(conn_b, "conv-c", "get_order_status", {"order_id": "1001"})))
+    assert result_b == {"found": False, "order_id": "1001"}
+    # демо-пользователь по-прежнему видит свой '1001'
+    conn_demo = _OrdersConn(DEMO_USER, rows)
+    result_demo = json.loads(run(execute_tool(conn_demo, "conv-d", "get_order_status", {"order_id": "1001"})))
+    assert result_demo["found"] is True and result_demo["order_id"] == "1001"
+
+
+def test_create_support_ticket_sets_user_id_from_context():
+    conn = _OrdersConn(GUEST_A, [])
+    result = json.loads(run(execute_tool(conn, "conv-a", "create_support_ticket",
+                                          {"title": "t", "description": "d"})))
+    assert result == {"ticket_id": 42, "status": "open"}
+
+
 # --- EventBus (SSE pub/sub) -------------------------------------------------
 
 def test_event_bus_pubsub_and_unsubscribe():

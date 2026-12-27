@@ -38,8 +38,14 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
 async def execute_tool(conn: asyncpg.Connection, conversation_id: str, name: str, arguments: dict[str, Any]) -> str:
     """Возвращает JSON-строку результата для сообщения роли tool."""
     if name == "get_order_status":
+        # Только свои заказы: явный фильтр владельца тем же current_setting('app.user_id'),
+        # что ставит user_conn (db.py) — в дополнение к RLS (миграция 0005), а не вместо неё.
+        # nullif(...,'') при незаданном контексте даёт NULL → совпадений нет (fail-closed в tool-слое;
+        # служебный webhook-путь идёт напрямую через pool(), минуя этот инструмент).
         row = await conn.fetchrow(
-            "SELECT * FROM orders WHERE id = $1 OR id LIKE '%-' || $1 ORDER BY id LIMIT 1",
+            "SELECT * FROM orders "
+            "WHERE user_id = nullif(current_setting('app.user_id', true), '')::uuid "
+            "AND (id = $1 OR id LIKE '%-' || $1) ORDER BY id LIMIT 1",
             str(arguments.get("order_id", "")),
         )
         if row is None:
@@ -55,8 +61,10 @@ async def execute_tool(conn: asyncpg.Connection, conversation_id: str, name: str
                 "updated_at": row["updated_at"].isoformat(),
             }
     elif name == "create_support_ticket":
+        # user_id из того же контекста app.user_id: иначе RLS WITH CHECK (миграция 0005) отклонит вставку.
         row = await conn.fetchrow(
-            "INSERT INTO support_tickets (conversation_id, title, description) VALUES ($1, $2, $3) RETURNING id",
+            "INSERT INTO support_tickets (conversation_id, user_id, title, description) "
+            "VALUES ($1, nullif(current_setting('app.user_id', true), '')::uuid, $2, $3) RETURNING id",
             conversation_id, arguments.get("title", ""), arguments.get("description", ""),
         )
         result = {"ticket_id": row["id"], "status": "open"}
